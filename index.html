@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Área de juego · Cálculo integral | PAC 8</title>
+  <meta name="description" content="Juego de repaso sobre integrales: diez preguntas conceptuales y cinco numéricas sobre concepto, reglas y aplicaciones. Matemática II, UBE.">
+  <meta name="author" content="Jorge Villamar, Norka Mideros, Bruce Balarezo y Mauro Chinlle">
+  <meta name="theme-color" content="#0F2B25">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230F2B25'/%3E%3Cpath d='M4 24 C9 23 12 8 20 9 S28 18 30 16' fill='none' stroke='%23F3F1E7' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M9 24 C13 23 16 12 22 13 S28 20 30 17 L30 25 L9 25 Z' fill='%233E9B86'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       Área de juego · Cálculo integral · PAC 8
+       Paleta: Menta técnica (fría). Fondo papel milimetrado claro,
+       tinta verde profunda y un solo acento: verde teal.
+       ============================================================ */
+    :root {
+      --bg: #EDF2EE;
+      --surface: #F8FBF8;
+      --ink: #12231D;
+      --ink-2: #3F554C;
+      --muted: #566B61;
+      --line: #C8D7CF;
+      --line-soft: #DCE6E0;
+      --line-strong: #9CB5A9;
+      --accent: #0C6B5C;
+      --accent-strong: #084C41;
+      --accent-soft: #D8E9E1;
+      --accent-tint: #E6F0EB;
+      --deep: #0F2B25;
+      --deep-2: #163A32;
+      --deep-line: rgba(243, 241, 231, .15);
+      --cream: #F3F1E7;
+      --deep-muted: #ACC4B9;
+      --ok: #0C6B5C;
+      --ok-bg: #DDEFE7;
+      --bad: #A63D2A;
+      --bad-bg: #F6E1DA;
+      --radio: 3px;
+      --ancho: 1180px;
+      --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+      --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--body);
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(18, 35, 29, .042) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 35, 29, .042) 1px, transparent 1px);
+      background-size: 34px 34px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] { display: none !important; }
+
+    img, svg { max-width: 100%; }
+
+    button, input { font: inherit; }
+
+    :where(a, button, input):focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .contenedor {
+      width: min(calc(100% - 40px), var(--ancho));
+      margin-inline: auto;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 100;
+      padding: 10px 14px;
+      background: var(--ink);
+      color: var(--cream);
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radio);
+      transform: translateY(-200%);
+    }
+    .skip-link:focus { transform: none; }
+
+    /* ---------- Cabecera fija ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(237, 242, 238, .92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(6px);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+    }
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0;
+    }
+    .marca-icono {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+    .marca-texto {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.08;
+    }
+    .marca-texto strong {
+      font-family: var(--display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: var(--ink);
+    }
+    .marca-texto small {
+      margin-top: 3px;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .topbar-nota {
+      margin: 0;
+      font-size: .74rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      text-align: right;
+    }
+
+    main { flex: 1; }
+
+    /* ---------- Pie ---------- */
+    .pie {
+      border-top: 1px solid var(--line);
+      padding: 16px 0 20px;
+      margin-top: auto;
+      color: var(--muted);
+      font-size: .8rem;
+      line-height: 1.45;
+    }
+    .pie-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px 26px;
+      flex-wrap: wrap;
+    }
+    .pie p { margin: 0; }
+    .pie strong { color: var(--ink-2); font-weight: 600; }
+
+    /* ---------- Piezas comunes ---------- */
+    .ceja {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: .76rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+    }
+    .ceja::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: var(--accent);
+      flex: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 0 22px;
+      border: 1.5px solid transparent;
+      border-radius: var(--radio);
+      font-family: var(--body);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.15;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+    }
+    .btn svg {
+      flex: none;
+      width: 19px;
+      height: 19px;
+    }
+    .btn-primario {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primario:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+    .btn-secundario {
+      background: transparent;
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .btn-secundario:hover { background: var(--surface); border-color: var(--ink); }
+    .btn:focus-visible { outline-color: var(--ink); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .btn svg { transition: transform .16s ease; }
+      .btn:hover svg { transform: translateX(3px); }
+      .vista { animation: aparecer .24s ease-out both; }
+      @keyframes aparecer {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+      }
+    }
+
+    /* ---------- Vista de inicio ---------- */
+    .inicio {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+      gap: clamp(28px, 4.6vw, 62px);
+      align-items: center;
+      padding: clamp(28px, 3.8vw, 50px) 0 46px;
+    }
+    .inicio-texto { min-width: 0; }
+    .titulo-juego {
+      margin: 14px 0 20px;
+      font-family: var(--display);
+      font-size: clamp(3.35rem, 7.1vw, 6.3rem);
+      font-weight: 800;
+      line-height: .9;
+      letter-spacing: -.055em;
+      color: var(--ink);
+    }
+    .titulo-juego:focus { outline: none; }
+    .titulo-juego:focus-visible { outline: 3px solid var(--accent); outline-offset: 8px; }
+    .titulo-juego em {
+      position: relative;
+      display: inline-block;
+      font-style: normal;
+      color: var(--accent);
+    }
+    .titulo-juego em svg {
+      position: absolute;
+      left: 1%;
+      bottom: -.13em;
+      width: 98%;
+      height: .16em;
+      color: var(--accent);
+      overflow: visible;
+    }
+    .entradilla {
+      max-width: 54ch;
+      margin: 0 0 20px;
+      font-size: clamp(1.02rem, 1.35vw, 1.13rem);
+      line-height: 1.6;
+      color: var(--ink-2);
+    }
+    .entradilla strong { color: var(--ink); font-weight: 600; }
+    .datos-breves {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 9px;
+      margin: 0 0 28px;
+      padding: 0;
+      list-style: none;
+    }
+    .datos-breves li {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 6px 11px 5px;
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      background: rgba(248, 251, 248, .6);
+      font-size: .84rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .datos-breves b {
+      font-family: var(--display);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--accent-strong);
+    }
+
+    .form-equipo { max-width: 540px; }
+    .form-equipo label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: .92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .form-equipo label span { font-weight: 400; color: var(--muted); }
+    .campo-fila { display: flex; gap: 10px; }
+    .campo-fila input {
+      flex: 1;
+      min-width: 0;
+      height: 54px;
+      padding: 0 15px;
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--radio);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1rem;
+    }
+    .campo-fila input::placeholder { color: #5C6F65; opacity: 1; }
+    .campo-fila input:hover { border-color: var(--ink-2); }
+    .campo-fila input:focus-visible { border-color: var(--accent); outline-offset: 2px; }
+    .ayuda {
+      margin: 9px 0 0;
+      font-size: .86rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* Panel oscuro de la portada */
+    .panel-inicio {
+      position: relative;
+      min-width: 0;
+      padding: 22px 24px 18px;
+      overflow: hidden;
+      border: 1px solid #0A201C;
+      border-radius: 2px;
+      background: var(--deep);
+      color: var(--cream);
+    }
+    .panel-inicio::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-top: 1px solid var(--deep-line);
+      border-right: 1px solid var(--deep-line);
+      pointer-events: none;
+    }
+    .panel-cabecera {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .panel-etiqueta {
+      margin: 0;
+      font-size: .73rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--deep-muted);
+    }
+    .panel-dato {
+      margin: 0;
+      font-family: var(--display);
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--cream);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .panel-grafica { margin: 0 -4px 10px; }
+    .panel-grafica svg { display: block; width: 100%; height: auto; }
+    .mapa-titulo {
+      margin: 0 0 8px;
+      font-family: var(--display);
+      font-size: 1.06rem;
+      font-weight: 600;
+      letter-spacing: -.015em;
+      color: var(--cream);
+    }
+    .mapa-inicio {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .mapa-inicio li {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-top: 1px solid var(--deep-line);
+    }
+    .mapa-inicio .num {
+      font-family: var(--display);
+      font-size: .92rem;
+      font-weight: 700;
+      color: #8FD1C0;
+      font-variant-numeric: tabular-nums;
+      padding-top: 1px;
+    }
+    .mapa-inicio strong {
+      display: block;
+      font-size: .96rem;
+      font-weight: 500;
+      line-height: 1.28;
+      color: var(--cream);
+    }
+    .mapa-inicio small {
+      display: block;
+      margin-top: 2px;
+      font-size: .82rem;
+      line-height: 1.4;
+      color: var(--deep-muted);
+    }
+    .mapa-inicio .cuenta {
+      align-self: start;
+      padding: 2px 7px;
+      border: 1px solid var(--deep-line);
+      border-radius: 2px;
+      font-size: .76rem;
+      font-weight: 500;
+      color: var(--deep-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .panel-pie {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      margin-top: 4px;
+      padding-top: 11px;
+      border-top: 1px solid var(--deep-line);
+      font-size: .82rem;
+      line-height: 1.45;
+      color: var(--deep-muted);
+    }
+    .panel-pie b { color: var(--cream); font-weight: 600; }
+
+    /* ---------- Vista de juego ---------- */
+    .juego { padding: 24px 0 42px; }
+    .juego-envoltorio { width: min(100%, 1120px); margin-inline: auto; }
+    .progreso { margin-bottom: 16px; }
+    .progreso-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px 16px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: .86rem;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+    .progreso-meta strong { color: var(--ink); font-weight: 600; }
+    .barra-progreso {
+      height: 4px;
+      background: var(--line);
+      overflow: hidden;
+    }
+    .barra-progreso span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .barra-progreso span { transition: transform .25s ease; }
+    }
+
+    .juego-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 292px;
+      gap: 24px;
+      align-items: start;
+    }
+    .pregunta-col {
+      min-width: 0;
+      padding: clamp(20px, 2.6vw, 32px);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--ink);
+      border-radius: 2px;
+      background: var(--surface);
+    }
+    .pregunta-tipo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 12px;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .etiqueta-clase {
+      display: inline-block;
+      padding: 3px 8px 2px;
+      border-radius: 2px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      letter-spacing: .09em;
+    }
+    .etiqueta-clase.numerica {
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-2);
+      padding: 2px 7px 1px;
+    }
+    .etiqueta-formato { color: var(--muted); }
+
+    .pregunta-cabecera {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 10px;
+    }
+    .pregunta-cabecera h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.42rem, 2.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.16;
+      letter-spacing: -.028em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .pregunta-cabecera h1:focus { outline: none; }
+    .pregunta-cabecera h1:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
+    .temporizador {
+      flex: none;
+      min-width: 68px;
+      text-align: right;
+      line-height: 1;
+      padding-top: 2px;
+    }
+    .temporizador .seg {
+      font-family: var(--display);
+      font-size: 2.15rem;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .temporizador .uni {
+      margin-left: 2px;
+      font-size: .84rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .temporizador.urgente .seg { color: var(--bad); }
+    .barra-tiempo {
+      height: 5px;
+      margin: 0 0 20px;
+      background: var(--line-soft);
+      overflow: hidden;
+    }
+    .barra-tiempo span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(1);
+    }
+    .barra-tiempo span.urgente { background: var(--bad); }
+
+    .grafica-pregunta {
+      margin: 0 0 18px;
+      padding: 12px 14px 6px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--accent-tint);
+    }
+    .grafica-pregunta svg { display: block; width: 100%; max-width: 560px; height: auto; margin-inline: auto; }
+
+    .opciones { display: grid; gap: 10px; margin: 0 0 16px; }
+    .opcion {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      min-height: 54px;
+      padding: 11px 15px;
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--radio);
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+      font-size: 1rem;
+      line-height: 1.38;
+      cursor: pointer;
+      transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .opcion:hover:not(:disabled) { background: var(--accent-tint); border-color: var(--accent); }
+    .opcion:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .opcion-letra {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--ink-2);
+      font-size: .8rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .opcion-texto { flex: 1; min-width: 0; }
+    .opcion:disabled { cursor: default; }
+    .opcion.correcta {
+      border-color: var(--accent);
+      background: var(--ok-bg);
+      color: var(--accent-strong);
+      font-weight: 600;
+    }
+    .opcion.correcta .opcion-letra { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .opcion.fallada {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+      color: #7D2D1F;
+    }
+    .opcion.fallada .opcion-letra { background: var(--bad); border-color: var(--bad); color: #FFFFFF; }
+    .opcion:disabled:not(.correcta):not(.fallada) { opacity: .68; }
+    .opcion.correcta::after,
+    .opcion.fallada::after {
+      flex: none;
+      padding: 3px 6px 2px;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .opcion.correcta::after { content: "Correcta"; }
+    .opcion.fallada::after { content: "Tu respuesta"; }
+
+    .retro {
+      margin-top: 2px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .retro-cabecera {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 16px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .retro-cabecera strong {
+      font-family: var(--display);
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: -.015em;
+    }
+    .retro.ok .retro-cabecera strong { color: var(--accent-strong); }
+    .retro.mal .retro-cabecera strong { color: var(--bad); }
+    .retro-puntos {
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .retro-correcta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 9px;
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-tint);
+      color: var(--ink);
+      font-size: .96rem;
+      line-height: 1.45;
+    }
+    .mini-etiqueta {
+      flex: none;
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+    }
+    .retro-correcta-texto { font-weight: 500; }
+    .retro-explica {
+      margin: 0 0 16px;
+      max-width: 66ch;
+      color: var(--ink-2);
+      font-size: .97rem;
+      line-height: 1.58;
+    }
+    .retro-explica strong { color: var(--ink); font-weight: 600; }
+    .retro .btn { width: auto; }
+
+    /* Panel oscuro lateral de la partida */
+    .juego-panel {
+      position: sticky;
+      top: 88px;
+      min-width: 0;
+      padding: 18px 18px 16px;
+      border: 1px solid #0A201C;
+      border-radius: 2px;
+      background: var(--deep);
+      color: var(--cream);
+    }
+    .panel-equipo {
+      margin: 0 0 12px;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+      color: var(--deep-muted);
+      overflow-wrap: anywhere;
+    }
+    .panel-equipo strong { color: var(--cream); font-weight: 600; }
+    .marcador {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      margin: 0 0 14px;
+      border: 1px solid var(--deep-line);
+      background: var(--deep-line);
+    }
+    .marcador > div { padding: 11px 12px 10px; background: var(--deep); }
+    .marcador .marcador-puntaje { grid-column: 1 / -1; }
+    .marcador dt {
+      margin: 0;
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+      color: var(--deep-muted);
+    }
+    .marcador dd {
+      margin: 3px 0 0;
+      font-family: var(--display);
+      font-weight: 700;
+      color: var(--cream);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.02em;
+    }
+    .marcador-puntaje dd { font-size: 2.35rem; line-height: .95; letter-spacing: -.045em; }
+    .marcador .marcador-mini dd { font-size: 1.25rem; line-height: 1.1; }
+    .mapa-juego-titulo {
+      margin: 0 0 6px;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+      color: var(--deep-muted);
+    }
+    .mapa-juego { margin: 0; padding: 0; list-style: none; }
+    .mapa-juego li {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 8px;
+      padding: 10px 0 9px;
+      border-top: 1px solid var(--deep-line);
+      opacity: .54;
+    }
+    .mapa-juego li.activa,
+    .mapa-juego li.completa { opacity: 1; }
+    .mapa-juego .num {
+      font-family: var(--display);
+      font-size: .86rem;
+      font-weight: 700;
+      color: #8FD1C0;
+      font-variant-numeric: tabular-nums;
+      padding-top: 1px;
+    }
+    .mapa-juego strong {
+      display: block;
+      font-size: .9rem;
+      font-weight: 500;
+      line-height: 1.26;
+      color: var(--cream);
+    }
+    .mapa-juego li.activa strong { color: #FFFFFF; }
+    .mapa-juego small {
+      display: block;
+      margin-top: 2px;
+      font-size: .78rem;
+      line-height: 1.35;
+      color: var(--deep-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .dots { display: flex; gap: 4px; margin-top: 6px; }
+    .dot {
+      display: block;
+      width: 17px;
+      height: 4px;
+      background: rgba(243, 241, 231, .16);
+    }
+    .dot.actual { background: #8FD1C0; }
+    .dot.ok { background: #7FD1B9; }
+    .dot.no { background: #E28A78; }
+    .juego-panel .panel-pie { margin-top: 2px; font-size: .8rem; }
+
+    /* ---------- Vista final ---------- */
+    .final { padding: clamp(28px, 3.8vw, 48px) 0 50px; }
+    .final-cabecera .ceja { margin-bottom: 10px; }
+    .final-cabecera .ceja .ceja-equipo {
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+    .final-cabecera .ceja .ceja-equipo::before {
+      content: "·";
+      margin-right: 7px;
+      color: var(--muted);
+    }
+    .final-cabecera h1 {
+      margin: 0 0 26px;
+      font-family: var(--display);
+      font-size: clamp(2.5rem, 5vw, 4.35rem);
+      font-weight: 800;
+      line-height: .95;
+      letter-spacing: -.048em;
+      color: var(--ink);
+    }
+    .final-cabecera h1:focus { outline: none; }
+    .final-cabecera h1:focus-visible { outline: 3px solid var(--accent); outline-offset: 8px; }
+    .final-cabecera h1 em { font-style: normal; color: var(--accent); }
+    .final-resumen {
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 44px;
+    }
+    .final-puntaje {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: space-between;
+      padding: 24px 26px 22px;
+      border: 1px solid #0A201C;
+      border-radius: 2px;
+      background: var(--deep);
+      color: var(--cream);
+    }
+    .final-puntaje .panel-etiqueta { color: var(--deep-muted); }
+    .final-puntos {
+      display: block;
+      margin: 2px 0 4px;
+      font-family: var(--display);
+      font-size: clamp(3.8rem, 6.8vw, 5.5rem);
+      font-weight: 800;
+      line-height: .88;
+      letter-spacing: -.065em;
+      font-variant-numeric: tabular-nums;
+      color: var(--cream);
+    }
+    .final-medalla {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px 5px;
+      border: 1px solid #7FD1B9;
+      border-radius: 2px;
+      font-family: var(--display);
+      font-size: .95rem;
+      font-weight: 600;
+      letter-spacing: .01em;
+      color: #BDE7DB;
+    }
+    .final-medalla::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: #7FD1B9;
+      transform: rotate(45deg);
+      flex: none;
+    }
+    .final-puntaje p {
+      margin: 0;
+      max-width: 38ch;
+      font-size: .94rem;
+      line-height: 1.52;
+      color: var(--deep-muted);
+    }
+    .final-datos {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 22px 24px 20px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: rgba(248, 251, 248, .68);
+    }
+    .estadisticas {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .estadisticas > div {
+      padding: 13px 12px 12px 0;
+      border-right: 1px solid var(--line-soft);
+    }
+    .estadisticas > div + div { padding-left: 14px; }
+    .estadisticas > div:last-child { border-right: 0; padding-right: 0; }
+    .estadisticas dt {
+      margin: 0;
+      font-size: .69rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .estadisticas dd {
+      margin: 4px 0 0;
+      font-family: var(--display);
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -.025em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .desglose-titulo {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.06rem;
+      font-weight: 600;
+      letter-spacing: -.015em;
+      color: var(--ink);
+    }
+    .desglose { display: grid; gap: 11px; margin: 0; padding: 0; list-style: none; }
+    .desglose li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+      align-items: baseline;
+    }
+    .desglose .nombre { font-size: .93rem; font-weight: 500; color: var(--ink); }
+    .desglose .cuenta {
+      font-size: .86rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .desglose .barra-desglose {
+      grid-column: 1 / -1;
+      height: 5px;
+      background: var(--line-soft);
+      overflow: hidden;
+    }
+    .desglose .barra-desglose span { display: block; height: 100%; background: var(--accent); }
+
+    .repaso-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 20px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line-strong);
+    }
+    .repaso-cabecera h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -.03em;
+      color: var(--ink);
+    }
+    .repaso-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+    .repaso-lista {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+    .repaso-item {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr);
+      gap: 14px;
+      padding: 18px 0 17px;
+      border-bottom: 1px solid var(--line);
+    }
+    .repaso-num {
+      padding-top: 2px;
+      font-family: var(--display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .repaso-cab {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 6px;
+    }
+    .estado {
+      display: inline-block;
+      padding: 3px 7px 2px;
+      border-radius: 2px;
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .estado.ok { background: var(--ok-bg); color: var(--accent-strong); }
+    .estado.mal { background: var(--bad-bg); color: var(--bad); }
+    .repaso-meta { font-size: .78rem; font-weight: 500; color: var(--muted); }
+    .repaso-pregunta {
+      margin: 0 0 8px;
+      font-family: var(--display);
+      font-size: 1.16rem;
+      font-weight: 600;
+      line-height: 1.32;
+      letter-spacing: -.012em;
+      color: var(--ink);
+    }
+    .repaso-respuestas {
+      display: grid;
+      gap: 3px;
+      margin: 0 0 8px;
+      font-size: .93rem;
+      line-height: 1.45;
+    }
+    .repaso-respuestas > div { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+    .repaso-respuestas dt { margin: 0; font-weight: 600; color: var(--ink-2); }
+    .repaso-respuestas dd { margin: 0; color: var(--ink); }
+    .repaso-explica {
+      margin: 0;
+      max-width: 74ch;
+      font-size: .95rem;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+    .repaso-explica strong { color: var(--ink); font-weight: 600; }
+
+    /* ---------- Matemática en línea ---------- */
+    .sig {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.14em;
+      line-height: 1;
+    }
+    .intg {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      vertical-align: baseline;
+    }
+    .intg .lim {
+      display: inline-flex;
+      flex-direction: column-reverse;
+      justify-content: center;
+      margin: 0 2px 0 1px;
+      font-size: .66em;
+      font-style: normal;
+      line-height: 1.02;
+    }
+    .intg .lim sup,
+    .intg .lim sub {
+      position: static;
+      font-size: 1em;
+      line-height: 1;
+      vertical-align: baseline;
+    }
+    .intg .cuerpo { margin-left: 1px; }
+    sup, sub { font-size: .72em; line-height: 0; }
+
+    /* ---------- Adaptación a tablet y móvil ---------- */
+    @media (max-width: 960px) {
+      .inicio { grid-template-columns: 1fr; gap: 30px; padding-top: 28px; }
+      .inicio-texto { max-width: 680px; }
+      .panel-inicio { max-width: 680px; }
+    }
+    @media (max-width: 860px) {
+      .juego-grid { grid-template-columns: 1fr; gap: 12px; }
+      .juego-panel {
+        position: static;
+        order: -1;
+        padding: 11px 12px;
+      }
+      .panel-equipo,
+      .mapa-juego-titulo,
+      .mapa-juego,
+      .juego-panel .panel-pie { display: none; }
+      .marcador {
+        grid-template-columns: 1.35fr 1fr 1fr;
+        margin: 0;
+        border: 0;
+      }
+      .marcador .marcador-puntaje { grid-column: auto; }
+      .marcador > div { padding: 5px 8px 5px 10px; }
+      .marcador dt { font-size: .62rem; letter-spacing: .09em; }
+      .marcador-puntaje dd { font-size: 1.5rem; }
+      .marcador .marcador-mini dd { font-size: 1.05rem; padding-top: 3px; }
+    }
+    @media (max-width: 720px) {
+      .final-resumen { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .contenedor { width: min(calc(100% - 28px), var(--ancho)); }
+      .topbar-nota { display: none; }
+      .inicio { padding-bottom: 34px; }
+      .titulo-juego { font-size: clamp(3.05rem, 15.5vw, 4.4rem); }
+      .campo-fila { flex-direction: column; }
+      .campo-fila .btn { width: 100%; }
+      .panel-inicio { padding: 18px 16px 15px; }
+      .mapa-inicio li { grid-template-columns: 28px minmax(0, 1fr); }
+      .mapa-inicio .cuenta { display: none; }
+      .juego { padding-top: 18px; }
+      .pregunta-col { padding: 17px 15px 18px; }
+      .pregunta-cabecera { gap: 12px; }
+      .temporizador .seg { font-size: 1.85rem; }
+      .opcion { padding: 11px 12px; gap: 10px; align-items: flex-start; }
+      .opcion-letra { width: 26px; height: 26px; margin-top: 1px; }
+      .opcion.correcta::after,
+      .opcion.fallada::after { align-self: flex-start; margin-top: 2px; }
+      .retro .btn { width: 100%; }
+      .final-cabecera h1 { margin-bottom: 20px; }
+      .final-resumen { margin-bottom: 32px; }
+      .final-puntaje { padding: 20px 18px 18px; }
+      .final-datos { padding: 17px 16px 16px; }
+      .estadisticas > div { padding: 11px 8px 10px 0; }
+      .estadisticas > div + div { padding-left: 9px; }
+      .estadisticas dd { font-size: 1.3rem; }
+      .repaso-acciones { width: 100%; }
+      .repaso-acciones .btn { flex: 1; min-width: 140px; }
+      .repaso-item { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding: 15px 0; }
+      .repaso-num { font-size: .95rem; }
+    }
+    @media (max-width: 380px) {
+      .opcion.correcta::after,
+      .opcion.fallada::after { font-size: .6rem; padding: 2px 4px; letter-spacing: .04em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="topbar">
+    <div class="contenedor topbar-inner">
+      <p class="marca">
+        <svg class="marca-icono" viewBox="0 0 34 34" aria-hidden="true">
+          <rect x="1" y="1" width="32" height="32" rx="3" fill="#0F2B25"/>
+          <path d="M6 25 C11 24 13 10 20 11 S28 19 30 17" fill="none" stroke="#F3F1E7" stroke-width="2" stroke-linecap="round"/>
+          <path d="M10 25 C14 24 16 14 22 15 S28 21 30 18 L30 26 L10 26 Z" fill="#3E9B86"/>
+          <path d="M6 26 H30" stroke="#ACC4B9" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span class="marca-texto">
+          <strong>Área de juego</strong>
+          <small>Cálculo integral · PAC 8</small>
+        </span>
+      </p>
+      <p class="topbar-nota">Matemática II · UBE</p>
+    </div>
+  </header>
+
+  <main id="contenido" class="contenedor">
+
+    <!-- ===================== VISTA 1: INICIO ===================== -->
+    <section id="vistaInicio" class="vista inicio" aria-labelledby="tituloJuego">
+      <div class="inicio-texto">
+        <p class="ceja">Gamificación · Matemática II</p>
+        <h1 id="tituloJuego" class="titulo-juego" tabindex="-1">
+          Área de<br><em>juego<svg viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 C 42 2, 70 12, 108 6 S 180 2, 216 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></em>
+        </h1>
+        <p class="entradilla">
+          Un repaso de integrales con <strong><span id="datoConceptuales">10</span> preguntas conceptuales</strong> y <strong><span id="datoNumericas">5</span> numéricas</strong>. Tres estaciones, <span id="datoTiempo">30</span> segundos por pregunta y una explicación después de cada respuesta.
+        </p>
+        <ul class="datos-breves" aria-label="Resumen de la partida">
+          <li><b id="datoPreguntas">15</b> preguntas</li>
+          <li><b>3</b> estaciones</li>
+          <li><b id="datoBase">100</b> pts por acierto</li>
+          <li><b>+<span id="datoBono">50</span></b> máx. por rapidez</li>
+        </ul>
+
+        <form id="formInicio" class="form-equipo" novalidate>
+          <label for="equipo">Nombre del equipo <span>(opcional)</span></label>
+          <div class="campo-fila">
+            <input id="equipo" name="equipo" type="text" maxlength="28" autocomplete="off" placeholder="Ejemplo: Equipo 4" aria-describedby="equipoAyuda">
+            <button type="submit" class="btn btn-primario">
+              Empezar
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M12 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <p id="equipoAyuda" class="ayuda">Si lo dejas vacío, jugarás como Equipo invitado. El avance vive solo en esta pestaña.</p>
+        </form>
+      </div>
+
+      <aside class="panel-inicio" aria-label="Mapa de la partida">
+        <div class="panel-cabecera">
+          <p class="panel-etiqueta">Mapa de la partida</p>
+          <p class="panel-dato"><span id="datoPreguntasPanel">15</span> preguntas</p>
+        </div>
+        <div class="panel-grafica">
+          <svg viewBox="0 0 520 250" role="img" aria-label="Curva positiva con el área entre a y b sombreada, que representa una integral definida.">
+            <defs>
+              <clipPath id="corteAreaInicio"><rect x="150" y="42" width="275" height="166"/></clipPath>
+              <pattern id="rejillaInicio" width="36" height="36" patternUnits="userSpaceOnUse">
+                <path d="M36 0H0V36" fill="none" stroke="#F3F1E7" stroke-opacity=".08" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect x="36" y="30" width="468" height="192" fill="url(#rejillaInicio)"/>
+            <path d="M44 198 Q270 10 496 112 L496 206 L44 206 Z" fill="#3E9B86" fill-opacity=".62" clip-path="url(#corteAreaInicio)"/>
+            <path d="M44 198 Q270 10 496 112" fill="none" stroke="#F3F1E7" stroke-width="3" stroke-linecap="round"/>
+            <line x1="150" y1="125.8" x2="150" y2="206" stroke="#B7D8CD" stroke-width="1.4" stroke-dasharray="4 5"/>
+            <line x1="425" y1="87.1" x2="425" y2="206" stroke="#B7D8CD" stroke-width="1.4" stroke-dasharray="4 5"/>
+            <line x1="44" y1="206" x2="504" y2="206" stroke="#8FB0A4" stroke-width="1.4"/>
+            <line x1="44" y1="214" x2="44" y2="34" stroke="#8FB0A4" stroke-width="1.4"/>
+            <path d="M499 202 L504 206 L499 210" fill="none" stroke="#8FB0A4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M40 39 L44 34 L48 39" fill="none" stroke="#8FB0A4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="67" y="58" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" letter-spacing="1.4" fill="#ACC4B9">ÁREA BAJO LA CURVA</text>
+            <text x="150" y="230" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#F3F1E7">a</text>
+            <text x="425" y="230" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#F3F1E7">b</text>
+            <text x="456" y="72" font-family="Georgia, serif" font-style="italic" font-size="17" fill="#F3F1E7">f(x)</text>
+            <text x="508" y="211" font-family="Georgia, serif" font-style="italic" font-size="15" fill="#ACC4B9">x</text>
+            <text x="52" y="42" font-family="Georgia, serif" font-style="italic" font-size="15" fill="#ACC4B9">y</text>
+          </svg>
+        </div>
+        <h2 class="mapa-titulo">Tres estaciones, una ruta</h2>
+        <ol id="mapaInicio" class="mapa-inicio"></ol>
+        <div class="panel-pie">
+          <span><b id="datoTiempoPanel">30</b> s por pregunta</span>
+          <span><b id="datoBasePanel">100</b> pts + hasta <b id="datoBonoPanel">50</b> por rapidez</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ===================== VISTA 2: JUEGO ===================== -->
+    <section id="vistaJuego" class="vista juego" aria-labelledby="tituloPregunta" hidden>
+      <div class="juego-envoltorio">
+        <div class="progreso">
+          <div class="progreso-meta">
+            <span id="estacionJuego">Estación 01</span>
+            <span id="contadorPregunta"><strong>Pregunta 1</strong> de 15</span>
+          </div>
+          <div id="barraProgreso" class="barra-progreso" role="progressbar" aria-label="Avance de la partida" aria-valuemin="1" aria-valuemax="15" aria-valuenow="1">
+            <span id="progresoRelleno"></span>
+          </div>
+        </div>
+
+        <div class="juego-grid">
+          <div class="pregunta-col">
+            <p id="tipoPregunta" class="pregunta-tipo"></p>
+            <div class="pregunta-cabecera">
+              <h1 id="tituloPregunta" tabindex="-1"></h1>
+              <div id="temporizador" class="temporizador" role="timer" aria-label="Tiempo restante">
+                <span id="segundos" class="seg">30</span><span class="uni">s</span>
+              </div>
+            </div>
+            <div class="barra-tiempo" aria-hidden="true"><span id="tiempoRelleno"></span></div>
+
+            <div id="graficaPregunta" class="grafica-pregunta" hidden></div>
+            <div id="opciones" class="opciones" role="group" aria-labelledby="tituloPregunta"></div>
+
+            <div id="retro" class="retro" hidden>
+              <div class="retro-cabecera">
+                <strong id="retroEstado"></strong>
+                <span id="retroPuntos" class="retro-puntos"></span>
+              </div>
+              <div id="retroContenido"></div>
+              <button id="btnSiguiente" type="button" class="btn btn-primario">
+                Siguiente pregunta
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M12 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <aside class="juego-panel" aria-label="Marcador y ruta de estaciones">
+            <p class="panel-equipo">Jugando como <strong id="equipoJuego">Equipo invitado</strong></p>
+            <dl class="marcador">
+              <div class="marcador-puntaje">
+                <dt>Puntaje</dt>
+                <dd id="puntajeJuego">0</dd>
+              </div>
+              <div class="marcador-mini">
+                <dt>Aciertos</dt>
+                <dd id="aciertosJuego">0 / 15</dd>
+              </div>
+              <div class="marcador-mini">
+                <dt>Racha</dt>
+                <dd id="rachaJuego">0</dd>
+              </div>
+            </dl>
+            <h2 class="mapa-juego-titulo">Ruta de estaciones</h2>
+            <ol id="mapaJuego" class="mapa-juego"></ol>
+            <div class="panel-pie">
+              <span><b>100</b> pts por acierto</span>
+              <span>hasta <b>50</b> extra por rapidez</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VISTA 3: FINAL ===================== -->
+    <section id="vistaFinal" class="vista final" aria-labelledby="tituloFinal" hidden>
+      <div class="final-cabecera">
+        <p class="ceja">Partida terminada <span id="finalEquipo" class="ceja-equipo">Equipo invitado</span></p>
+        <h1 id="tituloFinal" tabindex="-1">Tu <em>área</em> acumulada</h1>
+      </div>
+
+      <div class="final-resumen">
+        <div class="final-puntaje">
+          <div>
+            <p class="panel-etiqueta">Puntaje final</p>
+            <strong id="finalPuntos" class="final-puntos">0</strong>
+            <span id="finalMedalla" class="final-medalla">Primer trazo</span>
+          </div>
+          <p id="finalMensaje"></p>
+        </div>
+
+        <div class="final-datos">
+          <dl class="estadisticas">
+            <div>
+              <dt>Aciertos</dt>
+              <dd id="finalAciertos">0 / 15</dd>
+            </div>
+            <div>
+              <dt>Precisión</dt>
+              <dd id="finalPrecision">0 %</dd>
+            </div>
+            <div>
+              <dt>Mejor racha</dt>
+              <dd id="finalRacha">0</dd>
+            </div>
+          </dl>
+          <h2 class="desglose-titulo">Aciertos por estación</h2>
+          <ul id="desgloseEstaciones" class="desglose"></ul>
+        </div>
+      </div>
+
+      <div class="repaso">
+        <div class="repaso-cabecera">
+          <h2>Repaso de las <span id="finalTotalRepaso">15</span> preguntas</h2>
+          <div class="repaso-acciones">
+            <button id="btnVolverInicio" type="button" class="btn btn-secundario">Volver al inicio</button>
+            <button id="btnJugarOtraVez" type="button" class="btn btn-primario">
+              Jugar otra vez
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <ol id="listaRepaso" class="repaso-lista"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie-inner">
+      <p>Elaborado por <strong>Jorge Villamar, Norka Mideros, Bruce Balarezo y Mauro Chinlle</strong> · Equipo 4</p>
+      <p>Universidad Bolivariana del Ecuador · Ingeniería en Sistemas Inteligentes</p>
+    </div>
+  </footer>
+
+  <div id="anuncio" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    /* ============================================================
+       1. Configuración y banco de preguntas
+       ============================================================ */
+    const TIEMPO_PREGUNTA = 30;      // segundos por pregunta
+    const PUNTOS_BASE = 100;         // puntos por acierto
+    const BONO_RAPIDEZ = 50;         // puntos extra máximos por responder rápido
+    const LETRAS = ["A", "B", "C", "D"];
+
+    // Integral con límites apilados: I("a", "b", "f(x) dx")
+    const I = (inf, sup, cuerpo) =>
+      `<span class="intg"><span class="sig">∫</span><span class="lim"><sub>${inf}</sub><sup>${sup}</sup></span><span class="cuerpo">${cuerpo}</span></span>`;
+
+    const ESTACIONES = [
+      { nombre: "Concepto y características" },
+      { nombre: "Reglas de integración" },
+      { nombre: "Aplicación de las integrales" }
+    ];
+
+    const PREGUNTAS = [
+      /* ---------- Estación 01: Concepto y características ---------- */
+      {
+        estacion: 0,
+        clase: "Conceptual",
+        formato: "Opción múltiple",
+        pregunta: `¿Qué representa la integral indefinida <span class="sig">∫</span> f(x) dx?`,
+        opciones: [
+          "Un número único que depende de los límites a y b.",
+          "La familia de todas las primitivas de f: F(x) + C.",
+          "La derivada de f(x) en cada punto.",
+          "El área exacta bajo la curva entre dos extremos."
+        ],
+        correcta: 1,
+        explicacion: "La integral indefinida reúne todas las funciones cuya derivada es f. Por eso la respuesta se escribe F(x) + C."
+      },
+      {
+        estacion: 0,
+        clase: "Conceptual",
+        formato: "Opción múltiple",
+        pregunta: `¿Cuál de estas afirmaciones describe mejor a la integral definida ${I("a", "b", "f(x) dx")}?`,
+        opciones: [
+          "Siempre es un área positiva, aunque f tome valores negativos.",
+          "Es un número que representa el área neta entre la curva y el eje x en [a, b].",
+          "Es una familia de funciones que se diferencia por la constante C.",
+          "Se obtiene derivando f(x) y evaluando el resultado en a y en b."
+        ],
+        correcta: 1,
+        explicacion: "La integral definida es un número. Las partes de la curva que quedan bajo el eje x aportan con signo negativo; por eso se habla de área neta."
+      },
+      {
+        estacion: 0,
+        clase: "Conceptual",
+        formato: "Verdadero o falso",
+        pregunta: "Si F(x) = x<sup>3</sup>/3 es una primitiva de x<sup>2</sup>, entonces F(x) + 5 también es una primitiva de x<sup>2</sup>.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0,
+        explicacion: "La derivada de la constante 5 es cero. Por eso toda primitiva de x<sup>2</sup> se escribe x<sup>3</sup>/3 + C."
+      },
+      {
+        estacion: 0,
+        clase: "Conceptual",
+        formato: "Lectura de gráfica",
+        grafica: "area",
+        pregunta: "En la gráfica, f(x) es positiva en todo el intervalo [a, b]. ¿Qué representa el área sombreada?",
+        opciones: [
+          "f(b) − f(a)",
+          I("a", "b", "f(x) dx"),
+          "f′(b) − f′(a)",
+          `<span class="sig">∫</span> f(x) dx, sin límites de integración`
+        ],
+        correcta: 1,
+        explicacion: `Si la curva está sobre el eje x, el área entre a y b coincide con la integral definida ${I("a", "b", "f(x) dx")}.`
+      },
+      {
+        estacion: 0,
+        clase: "Conceptual",
+        formato: "Opción múltiple",
+        pregunta: `Si se intercambian los límites de integración, ¿qué le ocurre a ${I("a", "b", "f(x) dx")}?`,
+        opciones: [
+          `Cambia de signo: ${I("a", "b", "f(x) dx")} = −${I("b", "a", "f(x) dx")}.`,
+          "Se mantiene igual, porque el área no cambia.",
+          "Se convierte en la integral indefinida de f.",
+          "Solo cambia de signo cuando f es negativa."
+        ],
+        correcta: 0,
+        explicacion: "Invertir los límites multiplica el resultado por −1. Y si los dos límites son iguales, la integral vale 0."
+      },
+
+      /* ---------- Estación 02: Reglas de integración ---------- */
+      {
+        estacion: 1,
+        clase: "Conceptual",
+        formato: "Opción múltiple",
+        pregunta: "¿Cuál es la regla correcta para <span class=\"sig\">∫</span> x<sup>n</sup> dx cuando n ≠ −1?",
+        opciones: [
+          "x<sup>n+1</sup> + C",
+          "x<sup>n+1</sup>/(n + 1) + C",
+          "n · x<sup>n−1</sup> + C",
+          "x<sup>n</sup>/n + C"
+        ],
+        correcta: 1,
+        explicacion: "La regla de la potencia aumenta el exponente en 1 y divide entre el nuevo exponente. El caso n = −1 es la excepción: da ln|x| + C."
+      },
+      {
+        estacion: 1,
+        clase: "Conceptual",
+        formato: "Verdadero o falso",
+        pregunta: "Para integrar un producto, como <span class=\"sig\">∫</span> x · cos(x) dx, basta con multiplicar las integrales de los dos factores.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 1,
+        explicacion: "La integral de un producto no es el producto de las integrales. Cuando no hay una regla directa se usan técnicas como la integración por partes."
+      },
+      {
+        estacion: 1,
+        clase: "Numérica",
+        formato: "Opción múltiple",
+        pregunta: "Calcula <span class=\"sig\">∫</span> (3x<sup>2</sup> − 4x) dx.",
+        opciones: [
+          "6x − 4 + C",
+          "x<sup>3</sup> − 2x<sup>2</sup> + C",
+          "3x<sup>3</sup> − 4x<sup>2</sup> + C",
+          "x<sup>3</sup> − 4x<sup>2</sup> + C"
+        ],
+        correcta: 1,
+        explicacion: "Se integra término a término: <span class=\"sig\">∫</span> 3x<sup>2</sup> dx = x<sup>3</sup> y <span class=\"sig\">∫</span> 4x dx = 2x<sup>2</sup>. El resultado es x<sup>3</sup> − 2x<sup>2</sup> + C."
+      },
+      {
+        estacion: 1,
+        clase: "Numérica",
+        formato: "Opción múltiple",
+        pregunta: `Calcula ${I("0", "2", "(2x + 1) dx")}.`,
+        opciones: ["4", "5", "6", "8"],
+        correcta: 2,
+        explicacion: "Una primitiva es x<sup>2</sup> + x. Al evaluar entre 0 y 2 queda (2<sup>2</sup> + 2) − (0<sup>2</sup> + 0) = 6."
+      },
+      {
+        estacion: 1,
+        clase: "Numérica",
+        formato: "Opción múltiple",
+        pregunta: "Calcula <span class=\"sig\">∫</span> (1/x + e<sup>x</sup>) dx.",
+        opciones: [
+          "ln|x| + e<sup>x</sup> + C",
+          "−1/x<sup>2</sup> + e<sup>x</sup> + C",
+          "ln|x| + x · e<sup>x</sup> + C",
+          "1/x<sup>2</sup> + e<sup>x</sup> + C"
+        ],
+        correcta: 0,
+        explicacion: "<span class=\"sig\">∫</span> (1/x) dx = ln|x| y <span class=\"sig\">∫</span> e<sup>x</sup> dx = e<sup>x</sup>. Se suman las primitivas y se añade una sola constante C."
+      },
+
+      /* ---------- Estación 03: Aplicación de las integrales ---------- */
+      {
+        estacion: 2,
+        clase: "Conceptual",
+        formato: "Opción múltiple",
+        pregunta: `Si v(t) es la velocidad de un vehículo, ¿qué representa ${I("t₁", "t₂", "v(t) dt")}?`,
+        opciones: [
+          "La aceleración media entre t₁ y t₂.",
+          "El desplazamiento neto entre t₁ y t₂.",
+          "La velocidad media entre t₁ y t₂.",
+          "La distancia total recorrida, aunque v cambie de signo."
+        ],
+        correcta: 1,
+        explicacion: "La integral de la velocidad acumula el cambio de posición, es decir, el desplazamiento neto. La distancia total se obtiene integrando |v(t)|."
+      },
+      {
+        estacion: 2,
+        clase: "Conceptual",
+        formato: "Opción múltiple",
+        pregunta: `El ingreso marginal de un producto es I′(q). ¿Qué representa ${I("q₁", "q₂", "I′(q) dq")}?`,
+        opciones: [
+          "El ingreso total cuando se venden q₂ unidades.",
+          "El cambio en el ingreso total al pasar de q₁ a q₂ unidades.",
+          "El costo medio entre q₁ y q₂ unidades.",
+          "La derivada del ingreso entre q₁ y q₂ unidades."
+        ],
+        correcta: 1,
+        explicacion: "Integrar una razón de cambio da el cambio total. En este caso, cuánto aumentó el ingreso al pasar de q₁ a q₂ unidades."
+      },
+      {
+        estacion: 2,
+        clase: "Conceptual",
+        formato: "Verdadero o falso",
+        pregunta: `El valor promedio de una función continua f en [a, b] se obtiene dividiendo ${I("a", "b", "f(x) dx")} entre (b − a).`,
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0,
+        explicacion: `El valor promedio es (1/(b − a)) · ${I("a", "b", "f(x) dx")}. Es el valor constante que daría la misma área en el mismo intervalo.`
+      },
+      {
+        estacion: 2,
+        clase: "Numérica",
+        formato: "Opción múltiple",
+        pregunta: "¿Cuál es el área entre la parábola y = x<sup>2</sup> y el eje x, desde x = 0 hasta x = 2?",
+        opciones: ["4/3", "8/3", "4", "16/3"],
+        correcta: 1,
+        explicacion: `Como x<sup>2</sup> ≥ 0 en [0, 2], el área es ${I("0", "2", "x<sup>2</sup> dx")} = [x<sup>3</sup>/3]<sub>0</sub><sup>2</sup> = 8/3.`
+      },
+      {
+        estacion: 2,
+        clase: "Numérica",
+        formato: "Opción múltiple",
+        pregunta: "Una máquina vierte agua con un caudal r(t) = 2t litros por minuto. ¿Cuántos litros ha vertido entre t = 0 y t = 3 minutos?",
+        opciones: ["6 litros", "9 litros", "12 litros", "18 litros"],
+        correcta: 1,
+        explicacion: `El agua acumulada es la integral del caudal: ${I("0", "3", "2t dt")} = [t<sup>2</sup>]<sub>0</sub><sup>3</sup> = 9 litros.`
+      }
+    ];
+
+    const TOTAL_PREGUNTAS = PREGUNTAS.length;
+
+    const GRAFICA_AREA = `
+      <figure style="margin:0">
+        <svg viewBox="0 0 560 232" role="img" aria-label="Gráfica de una función positiva f de x. El área entre la curva y el eje x, desde x igual a a hasta x igual a b, está sombreada.">
+          <defs>
+            <clipPath id="corteAreaPregunta"><rect x="150" y="34" width="290" height="158"/></clipPath>
+            <pattern id="rejillaPregunta" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M32 0H0V32" fill="none" stroke="#C8D7CF" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect x="62" y="24" width="470" height="170" fill="url(#rejillaPregunta)" opacity=".55"/>
+          <path d="M62 176 Q285 12 518 128 L518 190 L62 190 Z" fill="#0C6B5C" fill-opacity=".30" clip-path="url(#corteAreaPregunta)"/>
+          <path d="M62 176 Q285 12 518 128" fill="none" stroke="#12231D" stroke-width="3" stroke-linecap="round"/>
+          <line x1="150" y1="122.4" x2="150" y2="190" stroke="#12231D" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <line x1="440" y1="96.9" x2="440" y2="190" stroke="#12231D" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <line x1="62" y1="190" x2="536" y2="190" stroke="#40574E" stroke-width="1.6"/>
+          <line x1="62" y1="190" x2="62" y2="30" stroke="#40574E" stroke-width="1.6"/>
+          <text x="150" y="213" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#12231D">a</text>
+          <text x="440" y="213" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#12231D">b</text>
+          <text x="452" y="88" font-family="Georgia, serif" font-style="italic" font-size="17" fill="#12231D">f(x)</text>
+          <text x="542" y="195" font-family="Georgia, serif" font-style="italic" font-size="15" fill="#40574E">x</text>
+          <text x="46" y="38" font-family="Georgia, serif" font-style="italic" font-size="15" fill="#40574E">y</text>
+        </svg>
+      </figure>`;
+
+    /* ============================================================
+       2. Referencias al documento
+       ============================================================ */
+    const $ = (id) => document.getElementById(id);
+
+    const vistas = {
+      inicio: $("vistaInicio"),
+      juego: $("vistaJuego"),
+      final: $("vistaFinal")
+    };
+
+    const formInicio = $("formInicio");
+    const inputEquipo = $("equipo");
+    const tituloJuego = $("tituloJuego");
+
+    const barraProgreso = $("barraProgreso");
+    const progresoRelleno = $("progresoRelleno");
+    const estacionJuego = $("estacionJuego");
+    const contadorPregunta = $("contadorPregunta");
+    const tipoPregunta = $("tipoPregunta");
+    const tituloPregunta = $("tituloPregunta");
+    const temporizador = $("temporizador");
+    const segundos = $("segundos");
+    const tiempoRelleno = $("tiempoRelleno");
+    const graficaPregunta = $("graficaPregunta");
+    const opcionesEl = $("opciones");
+    const retro = $("retro");
+    const retroEstado = $("retroEstado");
+    const retroPuntos = $("retroPuntos");
+    const retroContenido = $("retroContenido");
+    const btnSiguiente = $("btnSiguiente");
+
+    const equipoJuego = $("equipoJuego");
+    const puntajeJuego = $("puntajeJuego");
+    const aciertosJuego = $("aciertosJuego");
+    const rachaJuego = $("rachaJuego");
+    const mapaJuego = $("mapaJuego");
+
+    const finalEquipo = $("finalEquipo");
+    const tituloFinal = $("tituloFinal");
+    const finalPuntos = $("finalPuntos");
+    const finalMedalla = $("finalMedalla");
+    const finalMensaje = $("finalMensaje");
+    const finalAciertos = $("finalAciertos");
+    const finalPrecision = $("finalPrecision");
+    const finalRacha = $("finalRacha");
+    const desgloseEstaciones = $("desgloseEstaciones");
+    const listaRepaso = $("listaRepaso");
+    const btnVolverInicio = $("btnVolverInicio");
+    const btnJugarOtraVez = $("btnJugarOtraVez");
+    const anuncio = $("anuncio");
+
+    /* ============================================================
+       3. Estado de la partida
+       ============================================================ */
+    let equipoActual = "";
+    let mazo = [];
+    let indiceActual = 0;
+    let respondida = false;
+    let puntaje = 0;
+    let aciertos = 0;
+    let racha = 0;
+    let mejorRacha = 0;
+    let respuestas = [];
+    let intervalo = null;
+    let tiempoLimite = 0;
+    let vistaActiva = "inicio";
+    let estacionActualIdx = 0;
+
+    /* ============================================================
+       4. Utilidades
+       ============================================================ */
+    const barajar = (lista) => {
+      for (let i = lista.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [lista[i], lista[j]] = [lista[j], lista[i]];
+      }
+      return lista;
+    };
+
+    const textoPlano = (html) => {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      return div.textContent.replace(/\s+/g, " ").trim();
+    };
+
+    const formatoNumero = (n) => n.toLocaleString("es-EC");
+
+    const datosEstacion = (idx) => {
+      const preguntas = PREGUNTAS.filter((p) => p.estacion === idx);
+      const conceptuales = preguntas.filter((p) => p.clase === "Conceptual").length;
+      return {
+        total: preguntas.length,
+        conceptuales,
+        numericas: preguntas.length - conceptuales
+      };
+    };
+
+    const obtenerMedalla = (aciertosTotales) => {
+      if (aciertosTotales >= 13) {
+        return {
+          nombre: "Dominio integral",
+          mensaje: "Reconoces conceptos, reglas y aplicaciones con soltura. La base conceptual está firme."
+        };
+      }
+      if (aciertosTotales >= 10) {
+        return {
+          nombre: "Buen pulso",
+          mensaje: "Tienes clara la idea de integral. Revisa las respuestas marcadas para afinar los detalles."
+        };
+      }
+      if (aciertosTotales >= 6) {
+        return {
+          nombre: "A medio integrar",
+          mensaje: "Vas por buen camino. Lee las explicaciones del repaso y prueba otra partida."
+        };
+      }
+      return {
+        nombre: "Primer trazo",
+        mensaje: "La integral se aprende por partes. Revisa el repaso y vuelve a intentarlo."
+      };
+    };
+
+    const actualizarTituloDocumento = () => {
+      if (vistaActiva === "inicio") {
+        document.title = "Área de juego · Cálculo integral | PAC 8";
+      } else if (vistaActiva === "juego") {
+        document.title = `Pregunta ${indiceActual + 1} de ${TOTAL_PREGUNTAS} · Área de juego`;
+      } else {
+        document.title = "Resultado de la partida · Área de juego";
+      }
+    };
+
+    const mostrarVista = (nombre, foco) => {
+      Object.entries(vistas).forEach(([clave, el]) => {
+        el.hidden = clave !== nombre;
+      });
+      vistaActiva = nombre;
+      actualizarTituloDocumento();
+      if (foco) {
+        requestAnimationFrame(() => foco.focus({ preventScroll: true }));
+      }
+    };
+
+    /* ============================================================
+       5. Portada: datos calculados desde el banco de preguntas
+       ============================================================ */
+    const iniciarPortada = () => {
+      const conceptuales = PREGUNTAS.filter((p) => p.clase === "Conceptual").length;
+      const numericas = PREGUNTAS.filter((p) => p.clase === "Numérica").length;
+
+      $("datoConceptuales").textContent = conceptuales;
+      $("datoNumericas").textContent = numericas;
+      $("datoPreguntas").textContent = TOTAL_PREGUNTAS;
+      $("datoPreguntasPanel").textContent = TOTAL_PREGUNTAS;
+      $("datoTiempo").textContent = TIEMPO_PREGUNTA;
+      $("datoTiempoPanel").textContent = TIEMPO_PREGUNTA;
+      $("datoBase").textContent = PUNTOS_BASE;
+      $("datoBasePanel").textContent = PUNTOS_BASE;
+      $("datoBono").textContent = BONO_RAPIDEZ;
+      $("datoBonoPanel").textContent = BONO_RAPIDEZ;
+      $("finalTotalRepaso").textContent = TOTAL_PREGUNTAS;
+      barraProgreso.setAttribute("aria-valuemax", String(TOTAL_PREGUNTAS));
+      aciertosJuego.textContent = `0 / ${TOTAL_PREGUNTAS}`;
+
+      $("mapaInicio").innerHTML = ESTACIONES.map((est, idx) => {
+        const d = datosEstacion(idx);
+        const detalle = d.numericas === 0
+          ? `${d.total} conceptuales`
+          : `${d.conceptuales} conceptuales · ${d.numericas} numéricas`;
+        return `<li>
+          <span class="num">${String(idx + 1).padStart(2, "0")}</span>
+          <div>
+            <strong>${est.nombre}</strong>
+            <small>${detalle}</small>
+          </div>
+          <span class="cuenta">${d.total} preguntas</span>
+        </li>`;
+      }).join("");
+    };
+
+    /* ============================================================
+       6. Inicio de la partida
+       ============================================================ */
+    const iniciarPartida = () => {
+      clearInterval(intervalo);
+      equipoActual = inputEquipo.value.trim().replace(/\s+/g, " ").slice(0, 28) || "Equipo invitado";
+      mazo = PREGUNTAS.map((q) => {
+        const opciones = q.opciones.map((texto, i) => ({ texto, correcta: i === q.correcta }));
+        if (q.formato !== "Verdadero o falso") barajar(opciones);
+        return { ...q, opcionesBarajadas: opciones };
+      });
+
+      indiceActual = 0;
+      respondida = false;
+      puntaje = 0;
+      aciertos = 0;
+      racha = 0;
+      mejorRacha = 0;
+      respuestas = new Array(TOTAL_PREGUNTAS).fill(null);
+      estacionActualIdx = mazo[0].estacion;
+
+      equipoJuego.textContent = equipoActual;
+      finalEquipo.textContent = equipoActual;
+      actualizarPanel();
+      mostrarVista("juego");
+      mostrarPregunta();
+    };
+
+    const actualizarPanel = () => {
+      puntajeJuego.textContent = formatoNumero(puntaje);
+      aciertosJuego.textContent = `${aciertos} / ${TOTAL_PREGUNTAS}`;
+      rachaJuego.textContent = String(racha);
+    };
+
+    const renderMapaJuego = () => {
+      mapaJuego.innerHTML = ESTACIONES.map((est, idx) => {
+        const preguntasEst = mazo
+          .map((q, i) => ({ q, i }))
+          .filter((x) => x.q.estacion === idx);
+        const hechas = preguntasEst.filter((x) => respuestas[x.i]).length;
+        const ok = preguntasEst.filter((x) => respuestas[x.i] && respuestas[x.i].acierto).length;
+        const dots = preguntasEst.map(({ i }) => {
+          const r = respuestas[i];
+          let clase = "";
+          if (r) clase = r.acierto ? "ok" : "no";
+          else if (i === indiceActual && vistaActiva === "juego") clase = "actual";
+          return `<span class="dot ${clase}"></span>`;
+        }).join("");
+        const clases = [
+          estacionActualIdx === idx ? "activa" : "",
+          hechas === preguntasEst.length ? "completa" : ""
+        ].filter(Boolean).join(" ");
+        return `<li class="${clases}">
+          <span class="num">${String(idx + 1).padStart(2, "0")}</span>
+          <div>
+            <strong>${est.nombre}</strong>
+            <small>${ok} aciertos · ${hechas} de ${preguntasEst.length} respondidas</small>
+            <div class="dots" aria-hidden="true">${dots}</div>
+          </div>
+        </li>`;
+      }).join("");
+    };
+
+    /* ============================================================
+       7. Pregunta y temporizador
+       ============================================================ */
+    const detenerTemporizador = () => {
+      clearInterval(intervalo);
+      intervalo = null;
+    };
+
+    const actualizarTemporizador = () => {
+      if (respondida) return;
+      const restanteMs = Math.max(0, tiempoLimite - performance.now());
+      const seg = restanteMs / 1000;
+      segundos.textContent = String(Math.ceil(seg));
+      tiempoRelleno.style.transform = `scaleX(${Math.max(0, Math.min(1, seg / TIEMPO_PREGUNTA))})`;
+      const urgente = seg <= 8;
+      temporizador.classList.toggle("urgente", urgente);
+      tiempoRelleno.classList.toggle("urgente", urgente);
+      if (restanteMs <= 0) {
+        detenerTemporizador();
+        responder(null, true);
+      }
+    };
+
+    const iniciarTemporizador = () => {
+      detenerTemporizador();
+      tiempoLimite = performance.now() + TIEMPO_PREGUNTA * 1000;
+      segundos.textContent = String(TIEMPO_PREGUNTA);
+      tiempoRelleno.style.transform = "scaleX(1)";
+      temporizador.classList.remove("urgente");
+      tiempoRelleno.classList.remove("urgente");
+      actualizarTemporizador();
+      intervalo = setInterval(actualizarTemporizador, 100);
+    };
+
+    const mostrarPregunta = () => {
+      detenerTemporizador();
+      respondida = false;
+      const q = mazo[indiceActual];
+      const est = ESTACIONES[q.estacion];
+      estacionActualIdx = q.estacion;
+
+      estacionJuego.textContent = `Estación ${String(q.estacion + 1).padStart(2, "0")} · ${est.nombre}`;
+      contadorPregunta.innerHTML = `<strong>Pregunta ${indiceActual + 1}</strong> de ${TOTAL_PREGUNTAS}`;
+      barraProgreso.setAttribute("aria-valuenow", String(indiceActual + 1));
+      progresoRelleno.style.transform = `scaleX(${(indiceActual + 1) / TOTAL_PREGUNTAS})`;
+
+      tipoPregunta.innerHTML = `
+        <span class="etiqueta-clase ${q.clase === "Numérica" ? "numerica" : ""}">${q.clase}</span>
+        <span class="etiqueta-formato">${q.formato}</span>`;
+
+      tituloPregunta.innerHTML = q.pregunta;
+
+      if (q.grafica === "area") {
+        graficaPregunta.innerHTML = GRAFICA_AREA;
+        graficaPregunta.hidden = false;
+      } else {
+        graficaPregunta.innerHTML = "";
+        graficaPregunta.hidden = true;
+      }
+
+      opcionesEl.innerHTML = "";
+      q.opcionesBarajadas.forEach((op, i) => {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "opcion";
+        boton.dataset.indice = String(i);
+
+        const letra = document.createElement("span");
+        letra.className = "opcion-letra";
+        letra.setAttribute("aria-hidden", "true");
+        letra.textContent = LETRAS[i];
+
+        const texto = document.createElement("span");
+        texto.className = "opcion-texto";
+        texto.innerHTML = op.texto;
+
+        boton.append(letra, texto);
+        opcionesEl.append(boton);
+      });
+
+      retro.hidden = true;
+      retro.className = "retro";
+      retroContenido.innerHTML = "";
+
+      renderMapaJuego();
+      actualizarPanel();
+      window.scrollTo(0, 0);
+      tituloPregunta.focus({ preventScroll: true });
+      iniciarTemporizador();
+    };
+
+    /* ============================================================
+       8. Respuesta, puntaje y retroalimentación
+       ============================================================ */
+    const responder = (indice, porTiempo = false) => {
+      if (respondida) return;
+      respondida = true;
+      detenerTemporizador();
+
+      const q = mazo[indiceActual];
+      const opciones = q.opcionesBarajadas;
+      const elegida = indice === null ? null : opciones[indice];
+      const correcta = opciones.find((o) => o.correcta);
+      const acierto = Boolean(elegida && elegida.correcta);
+      const restante = porTiempo ? 0 : Math.max(0, (tiempoLimite - performance.now()) / 1000);
+      const bono = acierto ? Math.max(0, Math.round(BONO_RAPIDEZ * (restante / TIEMPO_PREGUNTA))) : 0;
+      const ganados = acierto ? PUNTOS_BASE + bono : 0;
+
+      if (acierto) {
+        puntaje += ganados;
+        aciertos += 1;
+        racha += 1;
+        mejorRacha = Math.max(mejorRacha, racha);
+      } else {
+        racha = 0;
+      }
+
+      respuestas[indiceActual] = {
+        acierto,
+        porTiempo,
+        elegida: elegida ? elegida.texto : null,
+        correcta: correcta.texto,
+        explicacion: q.explicacion,
+        puntos: ganados
+      };
+
+      const botones = Array.from(opcionesEl.querySelectorAll(".opcion"));
+      botones.forEach((boton, i) => {
+        boton.disabled = true;
+        if (opciones[i].correcta) boton.classList.add("correcta");
+        if (indice !== null && i === indice && !opciones[i].correcta) boton.classList.add("fallada");
+      });
+
+      if (porTiempo) {
+        segundos.textContent = "0";
+        tiempoRelleno.style.transform = "scaleX(0)";
+      } else {
+        segundos.textContent = String(Math.max(0, Math.ceil(restante)));
+      }
+      temporizador.classList.remove("urgente");
+      tiempoRelleno.classList.remove("urgente");
+
+      retro.hidden = false;
+      retro.className = `retro ${acierto ? "ok" : "mal"}`;
+      retroEstado.textContent = acierto ? "Correcto" : (porTiempo ? "Se acabó el tiempo" : "Incorrecto");
+      if (acierto) {
+        retroPuntos.textContent = bono > 0
+          ? `+${ganados} puntos · ${PUNTOS_BASE} base + ${bono} de rapidez`
+          : `+${ganados} puntos`;
+      } else {
+        retroPuntos.textContent = "0 puntos";
+      }
+
+      retroContenido.innerHTML = `
+        ${acierto ? "" : `<p class="retro-correcta"><span class="mini-etiqueta">Respuesta correcta</span><span class="retro-correcta-texto">${correcta.texto}</span></p>`}
+        <p class="retro-explica"><strong>Por qué.</strong> ${q.explicacion}</p>`;
+
+      const esUltima = indiceActual === TOTAL_PREGUNTAS - 1;
+      btnSiguiente.innerHTML = `${esUltima ? "Ver resultados" : "Siguiente pregunta"}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M12 6l6 6-6 6"/></svg>`;
+
+      let aviso = acierto
+        ? `Correcto. Sumas ${ganados} puntos. `
+        : (porTiempo ? "Se acabó el tiempo. " : "Incorrecto. ");
+      if (!acierto) aviso += `La respuesta correcta es: ${textoPlano(correcta.texto)}. `;
+      aviso += textoPlano(q.explicacion);
+      anuncio.textContent = aviso;
+
+      actualizarPanel();
+      renderMapaJuego();
+      btnSiguiente.focus();
+    };
+
+    /* ============================================================
+       9. Resultado final y repaso
+       ============================================================ */
+    const finalizarPartida = () => {
+      detenerTemporizador();
+      const precision = Math.round((aciertos / TOTAL_PREGUNTAS) * 100);
+      const medalla = obtenerMedalla(aciertos);
+
+      finalEquipo.textContent = equipoActual;
+      finalPuntos.textContent = formatoNumero(puntaje);
+      finalAciertos.textContent = `${aciertos} / ${TOTAL_PREGUNTAS}`;
+      finalPrecision.textContent = `${precision} %`;
+      finalRacha.textContent = String(mejorRacha);
+      finalMedalla.textContent = medalla.nombre;
+      finalMensaje.textContent = medalla.mensaje;
+
+      desgloseEstaciones.innerHTML = ESTACIONES.map((est, idx) => {
+        const items = mazo
+          .map((q, i) => ({ q, i }))
+          .filter((x) => x.q.estacion === idx);
+        const ok = items.filter((x) => respuestas[x.i] && respuestas[x.i].acierto).length;
+        const pct = Math.round((ok / items.length) * 100);
+        return `<li>
+          <span class="nombre">${String(idx + 1).padStart(2, "0")} · ${est.nombre}</span>
+          <span class="cuenta">${ok} / ${items.length}</span>
+          <div class="barra-desglose" aria-hidden="true"><span style="width:${pct}%"></span></div>
+        </li>`;
+      }).join("");
+
+      listaRepaso.innerHTML = mazo.map((q, i) => {
+        const r = respuestas[i];
+        const est = ESTACIONES[q.estacion];
+        const acierto = Boolean(r && r.acierto);
+        const estado = acierto ? "Correcta" : "Incorrecta";
+        const claseEstado = acierto ? "ok" : "mal";
+        const tuRespuesta = r && r.elegida
+          ? r.elegida
+          : (r && r.porTiempo ? "Sin respuesta (se agotó el tiempo)" : "Sin respuesta");
+        const correcta = r ? r.correcta : q.opcionesBarajadas.find((o) => o.correcta).texto;
+        return `<li class="repaso-item">
+          <span class="repaso-num">${String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <div class="repaso-cab">
+              <span class="estado ${claseEstado}">${estado}</span>
+              <span class="repaso-meta">${q.clase} · ${q.formato} · Estación ${String(q.estacion + 1).padStart(2, "0")}: ${est.nombre}</span>
+            </div>
+            <h3 class="repaso-pregunta">${q.pregunta}</h3>
+            <dl class="repaso-respuestas">
+              <div><dt>Tu respuesta:</dt><dd>${tuRespuesta}</dd></div>
+              ${acierto ? "" : `<div><dt>Respuesta correcta:</dt><dd>${correcta}</dd></div>`}
+            </dl>
+            <p class="repaso-explica"><strong>Por qué.</strong> ${q.explicacion}</p>
+          </div>
+        </li>`;
+      }).join("");
+
+      mostrarVista("final", tituloFinal);
+      window.scrollTo(0, 0);
+    };
+
+    const volverAlInicio = () => {
+      detenerTemporizador();
+      anuncio.textContent = "";
+      mostrarVista("inicio");
+      inputEquipo.value = equipoActual === "Equipo invitado" ? "" : equipoActual;
+      window.scrollTo(0, 0);
+      tituloJuego.focus({ preventScroll: true });
+    };
+
+    /* ============================================================
+       10. Eventos
+       ============================================================ */
+    formInicio.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      iniciarPartida();
+    });
+
+    opcionesEl.addEventListener("click", (evento) => {
+      const boton = evento.target.closest(".opcion");
+      if (!boton || boton.disabled || respondida) return;
+      responder(Number(boton.dataset.indice));
+    });
+
+    btnSiguiente.addEventListener("click", () => {
+      if (!respondida) return;
+      if (indiceActual >= TOTAL_PREGUNTAS - 1) {
+        finalizarPartida();
+      } else {
+        indiceActual += 1;
+        mostrarPregunta();
+      }
+    });
+
+    btnJugarOtraVez.addEventListener("click", () => {
+      iniciarPartida();
+    });
+
+    btnVolverInicio.addEventListener("click", volverAlInicio);
+
+    // Atajos de teclado: 1-4 o A-D para responder mientras la pregunta está abierta.
+    document.addEventListener("keydown", (evento) => {
+      if (vistaActiva !== "juego" || respondida) return;
+      if (evento.ctrlKey || evento.altKey || evento.metaKey) return;
+      const objetivo = evento.target;
+      if (objetivo instanceof HTMLElement && (objetivo.tagName === "INPUT" || objetivo.tagName === "TEXTAREA")) return;
+      const mapa = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "b": 1, "c": 2, "d": 3 };
+      const tecla = evento.key.toLowerCase();
+      if (tecla in mapa) {
+        const total = mazo[indiceActual].opcionesBarajadas.length;
+        if (mapa[tecla] < total) {
+          evento.preventDefault();
+          responder(mapa[tecla]);
+        }
+      }
+    });
+
+    /* ============================================================
+       11. Arranque
+       ============================================================ */
+    iniciarPortada();
+    actualizarTituloDocumento();
+  })();
+  </script>
+</body>
+</html>
